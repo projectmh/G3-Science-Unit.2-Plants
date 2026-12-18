@@ -1,0 +1,2243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>G3 Ch.2 Plants</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+        .font-game {
+            font-family: 'Fredoka One', cursive;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: float 2.5s ease-in-out infinite;
+        }
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-5deg); }
+            75% { transform: rotate(5deg); }
+        }
+        .animate-wiggle {
+            animation: wiggle 0.4s ease-in-out;
+        }
+        @keyframes pop {
+            0% { transform: scale(0.88); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border: 4px solid rgba(255, 255, 255, 0.9);
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.05);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0,0,0,0.2);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-sky-300 via-teal-100 to-amber-100 min-h-screen text-slate-800 flex flex-col justify-between overflow-x-hidden">
+
+    <!-- TOP HEADER / NAV BAR -->
+    <header class="w-full max-w-5xl mx-auto p-4 flex justify-between items-center z-30">
+        <!-- Home / Main Title -->
+        <button onclick="showHub()" class="flex items-center space-x-2 bg-white/90 px-4 py-2 rounded-full shadow-lg border-2 border-rose-400 hover:scale-105 active:scale-95 transition">
+            <span class="text-3xl animate-bounce">🌱</span>
+            <span class="font-game text-xl md:text-2xl text-rose-600 tracking-wide">G3 Ch.2 Plants</span>
+        </button>
+
+        <!-- Right Controls (Stars & Sound Toggles) -->
+        <div class="flex items-center space-x-3">
+            <div class="bg-amber-300 border-2 border-amber-500 rounded-full px-4 py-1.5 flex items-center space-x-2 shadow-md">
+                <i class="fa-solid fa-star text-amber-600 text-xl animate-pulse"></i>
+                <span id="star-count" class="font-game text-xl text-amber-900">0</span>
+            </div>
+            
+            <button id="btn-music" onclick="toggleMusic()" class="w-12 h-12 bg-white rounded-full shadow-md border-2 border-sky-400 flex items-center justify-center text-sky-600 hover:bg-sky-50 active:scale-95 transition" title="Toggle Music">
+                <i id="icon-music" class="fa-solid fa-music text-lg"></i>
+            </button>
+            <button id="btn-sound" onclick="toggleSound()" class="w-12 h-12 bg-white rounded-full shadow-md border-2 border-emerald-400 flex items-center justify-center text-emerald-600 hover:bg-emerald-50 active:scale-95 transition" title="Toggle Sound FX">
+                <i id="icon-sound" class="fa-solid fa-volume-high text-lg"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN APP CONTAINER -->
+    <main class="w-full max-w-4xl mx-auto px-4 flex-grow flex flex-col justify-center items-center my-3 relative">
+
+        <!-- ================= MAIN HUB / GAME SELECTOR ================= -->
+        <div id="screen-hub" class="w-full flex flex-col items-center text-center space-y-6 py-4 animate-pop">
+            
+            <!-- Mascot Header -->
+            <div class="flex items-center justify-center space-x-4 bg-white/80 p-4 rounded-3xl border-4 border-amber-300 shadow-xl max-w-lg w-full">
+                <div class="w-20 h-20 bg-rose-400 rounded-full flex items-center justify-center text-4xl shadow-inner animate-float border-2 border-white">
+                    🦉
+                </div>
+                <div class="text-left">
+                    <div class="font-game text-sm text-amber-600 uppercase tracking-wider">Grade 3 Science Explorer</div>
+                    <h1 class="font-game text-2xl md:text-3xl text-slate-800">G3 Ch.2 Plants</h1>
+                    <p class="text-xs md:text-sm font-semibold text-slate-500">Mixed questions • 10 per round • 50 per section!</p>
+                </div>
+            </div>
+
+            <!-- 3 Game Selection Cards -->
+            <div class="w-full grid grid-cols-1 md:grid-cols-3 gap-5">
+                
+                <!-- Game 1 Card: Multiple Choice -->
+                <button onclick="startQuizGame()" class="group glass-card rounded-3xl p-6 text-left shadow-xl hover:shadow-2xl border-b-8 border-amber-400 hover:border-amber-500 active:scale-98 transition duration-200 flex flex-col justify-between space-y-4">
+                    <div class="flex justify-between items-start">
+                        <span class="w-14 h-14 bg-amber-400 text-white text-3xl rounded-2xl flex items-center justify-center shadow-md group-hover:scale-110 transition">❓</span>
+                        <span class="bg-amber-100 text-amber-800 font-game text-xs px-3 py-1 rounded-full border border-amber-300">10 / 50 Qs</span>
+                    </div>
+                    <div>
+                        <h2 class="font-game text-xl md:text-2xl text-slate-800 group-hover:text-amber-600 transition">Multiple Choice</h2>
+                        <p class="text-sm text-slate-600 mt-1">Section A: Roots, Stems, Leaves, Flowers & Bees mixed!</p>
+                    </div>
+                    <div class="w-full bg-amber-500 text-white font-game text-center py-2.5 rounded-xl shadow group-hover:bg-amber-600 transition">
+                        PLAY QUIZ <i class="fa-solid fa-play ml-1"></i>
+                    </div>
+                </button>
+
+                <!-- Game 2 Card: Fill-in-the-Blank -->
+                <button onclick="startBlankGame()" class="group glass-card rounded-3xl p-6 text-left shadow-xl hover:shadow-2xl border-b-8 border-purple-400 hover:border-purple-500 active:scale-98 transition duration-200 flex flex-col justify-between space-y-4">
+                    <div class="flex justify-between items-start">
+                        <span class="w-14 h-14 bg-purple-400 text-white text-3xl rounded-2xl flex items-center justify-center shadow-md group-hover:scale-110 transition">🧩</span>
+                        <span class="bg-purple-100 text-purple-800 font-game text-xs px-3 py-1 rounded-full border border-purple-300">10 / 50 Qs</span>
+                    </div>
+                    <div>
+                        <h2 class="font-game text-xl md:text-2xl text-slate-800 group-hover:text-purple-600 transition">Fill-in-the-Blank</h2>
+                        <p class="text-sm text-slate-600 mt-1">Section B: Choose the right word for the blank!</p>
+                    </div>
+                    <div class="w-full bg-purple-500 text-white font-game text-center py-2.5 rounded-xl shadow group-hover:bg-purple-600 transition">
+                        PLAY BLANKS <i class="fa-solid fa-play ml-1"></i>
+                    </div>
+                </button>
+
+                <!-- Game 3 Card: True / False -->
+                <button onclick="startTFGame()" class="group glass-card rounded-3xl p-6 text-left shadow-xl hover:shadow-2xl border-b-8 border-emerald-400 hover:border-emerald-500 active:scale-98 transition duration-200 flex flex-col justify-between space-y-4">
+                    <div class="flex justify-between items-start">
+                        <span class="w-14 h-14 bg-emerald-400 text-white text-3xl rounded-2xl flex items-center justify-center shadow-md group-hover:scale-110 transition">👍</span>
+                        <span class="bg-emerald-100 text-emerald-800 font-game text-xs px-3 py-1 rounded-full border border-emerald-300">10 / 50 Qs</span>
+                    </div>
+                    <div>
+                        <h2 class="font-game text-xl md:text-2xl text-slate-800 group-hover:text-emerald-600 transition">True or False</h2>
+                        <p class="text-sm text-slate-600 mt-1">Section C: Decide if each statement is True or False!</p>
+                    </div>
+                    <div class="w-full bg-emerald-500 text-white font-game text-center py-2.5 rounded-xl shadow group-hover:bg-emerald-600 transition">
+                        PLAY T/F <i class="fa-solid fa-play ml-1"></i>
+                    </div>
+                </button>
+
+            </div>
+        </div>
+
+        <!-- ================= COMMON GAME CONTAINER ================= -->
+        <div id="screen-game" class="w-full hidden flex-col items-center">
+            
+            <!-- Game Top Status Bar -->
+            <div class="w-full glass-card rounded-2xl p-4 mb-4 shadow-md flex items-center justify-between">
+                <button onclick="showHub()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-game text-xs md:text-sm px-3 py-1.5 rounded-xl transition flex items-center space-x-1">
+                    <i class="fa-solid fa-house"></i>
+                    <span>Hub</span>
+                </button>
+
+                <div class="flex items-center space-x-2">
+                    <span id="game-title-badge" class="bg-emerald-500 text-white font-game text-xs md:text-sm px-3 py-1 rounded-full shadow">
+                        Quiz Mode
+                    </span>
+                    <span id="question-tracker" class="font-game text-slate-600 text-sm md:text-base">
+                        1 / 10
+                    </span>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="w-24 md:w-36 bg-slate-200 h-3 rounded-full overflow-hidden border border-slate-300">
+                    <div id="game-progress-bar" class="bg-emerald-500 h-full w-0 transition-all duration-300"></div>
+                </div>
+            </div>
+
+            <!-- GAME 1 CONTAINER: MULTIPLE CHOICE -->
+            <div id="game-mc-view" class="w-full glass-card rounded-3xl p-6 shadow-xl flex flex-col items-center space-y-6 animate-pop hidden">
+                <div class="w-full text-center space-y-2">
+                    <h3 id="mc-question-text" class="font-game text-xl md:text-2xl text-slate-800 leading-snug">
+                        Loading...
+                    </h3>
+                </div>
+
+                <div id="mc-options-grid" class="w-full grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Option Buttons -->
+                </div>
+
+                <!-- Explicit Next Button -->
+                <div id="mc-feedback-area" class="w-full hidden flex-col items-center pt-2">
+                    <button id="btn-mc-next" onclick="nextMCQuestion()" class="bg-amber-500 hover:bg-amber-600 text-white font-game text-lg px-8 py-3 rounded-2xl shadow-lg border-b-4 border-amber-700 active:scale-95 transition animate-bounce flex items-center space-x-2">
+                        <span>Next Question</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- GAME 2 CONTAINER: TRUE / FALSE -->
+            <div id="game-tf-view" class="w-full glass-card rounded-3xl p-6 shadow-xl flex flex-col items-center space-y-6 animate-pop hidden">
+                <div class="w-full text-center space-y-2">
+                    <h3 id="tf-question-text" class="font-game text-xl md:text-2xl text-slate-800 leading-snug">
+                        Loading...
+                    </h3>
+                </div>
+
+                <div id="tf-buttons-grid" class="w-full grid grid-cols-2 gap-6 max-w-lg">
+                    <button id="btn-tf-true" onclick="checkTFAnswer(true)" class="bg-emerald-500 hover:bg-emerald-600 text-white font-game text-2xl md:text-3xl py-8 rounded-3xl shadow-lg border-b-8 border-emerald-700 active:scale-95 transition flex flex-col items-center justify-center space-y-2 relative overflow-hidden">
+                        <span id="badge-tf-true" class="hidden text-xl font-bold bg-white px-2 py-0.5 rounded-full shadow my-1"></span>
+                        <span class="text-4xl">👍</span>
+                        <span>TRUE</span>
+                    </button>
+                    <button id="btn-tf-false" onclick="checkTFAnswer(false)" class="bg-rose-500 hover:bg-rose-600 text-white font-game text-2xl md:text-3xl py-8 rounded-3xl shadow-lg border-b-8 border-rose-700 active:scale-95 transition flex flex-col items-center justify-center space-y-2 relative overflow-hidden">
+                        <span id="badge-tf-false" class="hidden text-xl font-bold bg-white px-2 py-0.5 rounded-full shadow my-1"></span>
+                        <span class="text-4xl">👎</span>
+                        <span>FALSE</span>
+                    </button>
+                </div>
+
+                <!-- Explicit Next Button -->
+                <div id="tf-feedback-area" class="w-full hidden flex-col items-center pt-2">
+                    <button id="btn-tf-next" onclick="nextTFQuestion()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-game text-lg px-8 py-3 rounded-2xl shadow-lg border-b-4 border-emerald-700 active:scale-95 transition animate-bounce flex items-center space-x-2">
+                        <span>Next Question</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- GAME 3 CONTAINER: FILL IN THE BLANK -->
+            <div id="game-blank-view" class="w-full glass-card rounded-3xl p-6 shadow-xl flex flex-col items-center space-y-6 animate-pop hidden">
+                <div class="w-full text-center">
+                    <h3 class="font-game text-xl md:text-2xl text-slate-800">
+                        Select the correct word for the blank! 🧩
+                    </h3>
+                </div>
+
+                <!-- Sentence Display -->
+                <div id="blank-sentence-box" class="bg-amber-50/90 border-2 border-amber-200 rounded-2xl p-6 text-xl md:text-2xl font-bold text-slate-700 text-center leading-relaxed max-w-2xl w-full">
+                    <!-- Blank sentence injected -->
+                </div>
+
+                <!-- Word Choice Buttons -->
+                <div id="blank-word-bank" class="flex flex-wrap justify-center gap-3">
+                    <!-- Word choice buttons -->
+                </div>
+
+                <!-- Explicit Next Button -->
+                <div id="blank-feedback-area" class="w-full hidden flex-col items-center pt-2">
+                    <button id="btn-blank-next" onclick="nextBlankQuestion()" class="bg-purple-500 hover:bg-purple-600 text-white font-game text-lg px-8 py-3 rounded-2xl shadow-lg border-b-4 border-purple-700 active:scale-95 transition animate-bounce flex items-center space-x-2">
+                        <span>Next Question</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ================= CELEBRATION & REVIEW MODAL SCREEN ================= -->
+        <div id="screen-celebrate" class="w-full glass-card rounded-3xl p-6 md:p-8 shadow-2xl flex flex-col items-center text-center space-y-6 hidden animate-pop">
+            <div class="space-y-1">
+                <h2 class="font-game text-3xl md:text-5xl text-emerald-600">
+                    STAGE COMPLETE! 🎉
+                </h2>
+                <p id="celebrate-subtitle" class="font-semibold text-base md:text-lg text-slate-600">
+                    Fantastic work scientist! Here is your summary:
+                </p>
+            </div>
+
+            <!-- Score Summary Cards -->
+            <div class="grid grid-cols-2 gap-4 w-full max-w-md">
+                <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3.5 flex flex-col items-center">
+                    <span class="font-game text-amber-800 text-xs md:text-sm">Stars Earned</span>
+                    <span id="round-stars-display" class="font-game text-2xl md:text-3xl text-amber-600">+0</span>
+                </div>
+                <div class="bg-sky-50 border-2 border-sky-300 rounded-2xl p-3.5 flex flex-col items-center">
+                    <span class="font-game text-sky-800 text-xs md:text-sm">Accuracy Score</span>
+                    <span id="round-score-display" class="font-game text-2xl md:text-3xl text-sky-600">0 / 10</span>
+                </div>
+            </div>
+
+            <!-- WRONG QUESTIONS REVIEW LIST -->
+            <div class="w-full max-w-2xl bg-white/80 border-2 border-slate-200 rounded-2xl p-4 text-left">
+                <h3 class="font-game text-lg text-slate-800 mb-3 flex items-center space-x-2">
+                    <span>📋</span>
+                    <span>Review Mistakes & Learning Points:</span>
+                </h3>
+
+                <div id="wrong-questions-container" class="space-y-3 max-h-60 overflow-y-auto pr-1">
+                    <!-- Injected wrong answers list -->
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col sm:flex-row gap-4 w-full max-w-md">
+                <button onclick="playNextRoundOrRestart()" class="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white font-game text-lg py-3 rounded-2xl shadow-lg border-b-4 border-emerald-700 active:scale-95 transition">
+                    Next 10 Questions 🚀
+                </button>
+                <button onclick="showHub()" class="flex-1 bg-sky-500 hover:bg-sky-600 text-white font-game text-lg py-3 rounded-2xl shadow-lg border-b-4 border-sky-700 active:scale-95 transition">
+                    Choose Game 🎮
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="w-full text-center py-3 text-xs font-semibold text-slate-500">
+        G3 Ch.2 Plants • Primary Science Interactive Explorer
+    </footer>
+
+    <!-- JS & QUESTION BANKS -->
+    <script>
+        /* ================= AUDIO SYNTHESIZER ================= */
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+        let soundEnabled = true;
+        let musicEnabled = false;
+        let musicInterval = null;
+
+        function initAudio() {
+            if (!audioCtx) audioCtx = new AudioContext();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('btn-sound');
+            const icon = document.getElementById('icon-sound');
+            if (soundEnabled) {
+                btn.className = "w-12 h-12 bg-white rounded-full shadow-md border-2 border-emerald-400 flex items-center justify-center text-emerald-600 hover:bg-emerald-50 active:scale-95 transition";
+                icon.className = "fa-solid fa-volume-high text-lg";
+                playChime();
+            } else {
+                btn.className = "w-12 h-12 bg-slate-200 rounded-full shadow-md border-2 border-slate-400 flex items-center justify-center text-slate-500 active:scale-95 transition";
+                icon.className = "fa-solid fa-volume-xmark text-lg";
+            }
+        }
+
+        function toggleMusic() {
+            initAudio();
+            musicEnabled = !musicEnabled;
+            const btn = document.getElementById('btn-music');
+            const icon = document.getElementById('icon-music');
+
+            if (musicEnabled) {
+                btn.className = "w-12 h-12 bg-sky-200 rounded-full shadow-md border-2 border-sky-500 flex items-center justify-center text-sky-700 active:scale-95 transition";
+                icon.className = "fa-solid fa-volume-high text-lg";
+                
+                const bgmNotes = [261.63, 329.63, 392.00, 329.63, 349.23, 440.00, 392.00, 293.66];
+                let idx = 0;
+                musicInterval = setInterval(() => {
+                    if (!musicEnabled) return;
+                    const now = audioCtx.currentTime;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(bgmNotes[idx], now);
+                    gain.gain.setValueAtTime(0.03, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.35);
+                    idx = (idx + 1) % bgmNotes.length;
+                }, 450);
+            } else {
+                clearInterval(musicInterval);
+                btn.className = "w-12 h-12 bg-white rounded-full shadow-md border-2 border-sky-400 flex items-center justify-center text-sky-600 hover:bg-sky-50 active:scale-95 transition";
+                icon.className = "fa-solid fa-music text-lg";
+            }
+        }
+
+        function playChime() {
+            if (!soundEnabled) return;
+            initAudio();
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(523.25, now);
+            osc.frequency.exponentialRampToValueAtTime(1046.50, now + 0.25);
+            gain.gain.setValueAtTime(0.25, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.25);
+        }
+
+        function playOops() {
+            if (!soundEnabled) return;
+            initAudio();
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.exponentialRampToValueAtTime(110, now + 0.25);
+            gain.gain.setValueAtTime(0.18, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.25);
+        }
+
+        function playFanfare() {
+            if (!soundEnabled) return;
+            initAudio();
+            const notes = [261.63, 329.63, 392.00, 523.25];
+            notes.forEach((freq, idx) => {
+                const now = audioCtx.currentTime + idx * 0.12;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now);
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.25);
+            });
+        }
+
+        /* ================= ALL QUESTION BANKS (50 per section, shuffled) ================= */
+
+        const mcBank = [
+    {
+        "id": "mc_1",
+        "q": "Roots are found:",
+        "options": [
+            "Above the ground only",
+            "Below the ground",
+            "Only on the stem",
+            "Inside the flower"
+        ],
+        "ans": 1
+    },
+    {
+        "id": "mc_2",
+        "q": "Flowers produce both nectar and:",
+        "options": [
+            "Roots",
+            "Pollen",
+            "Soil",
+            "Stems"
+        ],
+        "ans": 1
+    },
+    {
+        "id": "mc_3",
+        "q": "In an experiment, a plant placed in a dark cupboard (no light) will most likely:",
+        "options": [
+            "Grow very healthily",
+            "Not grow well because it cannot make food",
+            "Produce more flowers",
+            "Attract more bees"
+        ],
+        "ans": 1
+    },
+    {
+        "id": "mc_4",
+        "q": "Plants are called producers because they:",
+        "options": [
+            "Eat other plants",
+            "Can make their own food",
+            "Absorb only water",
+            "Need no sunlight"
+        ],
+        "ans": 1
+    },
+    {
+        "id": "mc_5",
+        "q": "Which colour do bees prefer?",
+        "options": [
+            "Only red",
+            "Blues, violets, purples, yellows and whites",
+            "Only black",
+            "Only brown"
+        ],
+        "ans": 1
+    },
+    {
+        "id": "mc_6",
+        "q": "Pollination must happen before a flower can produce:",
+        "options": [
+            "Leaves",
+            "Seeds",
+            "Roots",
+            "Stems"
+        ],
+        "ans": 1
+    },
+    {
+        "id": "mc_7",
+        "q": "Which of these is a disadvantage of pesticides?",
+        "options": [
+            "They protect crops",
+            "They can be poisonous to humans and bees",
+            "They increase food production",
+            "They help plants make food"
+        ],
+        "ans": 1
+    },
+    {
+        "id": "mc_8",
+        "q": "Which of these is NOT needed for a plant to grow healthily?",
+        "options": [
+            "Sunlight",
+            "Water",
+            "Suitable temperature",
+            "Pesticides"
+        ],
+        "ans": 3
+    },
+    {
+        "id": "mc_9",
+        "q": "What is the main function of a flower?",
+        "options": [
+            "To absorb water from the soil",
+            "To help the plant reproduce",
+            "To transport nutrients",
+            "To make honey"
+        ],
+        "ans": 1
+    },
+    {
+        "id": "mc_10",
+        "q": "Which of the following helps protect bees?",
+        "options": [
+            "Using more pesticides",
+            "Growing more flowers and protecting the environment",
+            "Cutting down all trees",
+            "Keeping plants in the dark"
+        ],
+        "ans": 1
+    },
+    {
+        "id": "mc_11",
+        "q": "About what percentage of the food we eat is pollinated by bees?",
+        "options": [
+            "10%",
+            "33%",
+            "50%",
+            "80%"
+        ],
+        "ans": 1
+    },
+    {
+        "id": "mc_12",
+        "q": "The sweet liquid that bees collect and turn into honey is:",
+        "options": [
+            "Pollen",
+            "Nectar",
+            "Sap",
+            "Dew"
+        ],
+        "ans": 1
+    },
+    {
+        "id": "mc_13",
+        "q": "A plant that receives no water will most likely:",
+        "options": [
+            "Grow taller",
+            "Wilt and become unhealthy",
+            "Produce more seeds",
+            "Attract more bees"
+        ],
+        "ans": 1
+    },
+    {
+        "id": "mc_14",
+        "q": "Which of the following is TRUE about pollen?",
+        "options": [
+            "It is the sweet liquid bees drink",
+            "It is sticky and clings to bees’ bodies",
+            "It is only found in roots",
+            "Bees make honey directly from it"
+        ],
+        "ans": 1
+    },
+    {
+        "id": "mc_15",
+        "q": "Bees cannot see which colour well?",
+        "options": [
+            "Blue",
+            "Yellow",
+            "Red",
+            "Purple"
+        ],
+        "ans": 2
+    },
+    {
+        "id": "mc_16",
+        "q": "Which plant part joins the leaves and flowers to the roots?",
+        "options": [
+            "Petal",
+            "Stem",
+            "Pollen",
+            "Nectar"
+        ],
+        "ans": 1
+    },
+    {
+        "id": "mc_17",
+        "q": "In the celery experiment, the colour appears in the leaves because:",
+        "options": [
+            "Leaves absorb coloured water from the air",
+            "The stem transported the coloured water upwards",
+            "The roots changed colour first",
+            "Bees brought the colour"
+        ],
+        "ans": 1
+    },
+    {
+        "id": "mc_18",
+        "q": "Which of these is an advantage of using pesticides?",
+        "options": [
+            "They kill bees",
+            "They protect crops and can increase food production",
+            "They pollute habitats",
+            "They make plants wilt"
+        ],
+        "ans": 1
+    },
+    {
+        "id": "mc_19",
+        "q": "After pollination, a flower can produce:",
+        "options": [
+            "More leaves",
+            "Seeds",
+            "Longer roots",
+            "More stems"
+        ],
+        "ans": 1
+    },
+    {
+        "id": "mc_20",
+        "q": "The bright colours of petals are useful for the plant because they help with:",
+        "options": [
+            "Making food",
+            "Reproduction through pollination",
+            "Absorbing water",
+            "Holding the plant in the soil"
+        ],
+        "ans": 1
+    },
+    {
+        "id": "mc_21",
+        "q": "Bright and colourful petals are useful because they:",
+        "options": [
+            "Make the plant stronger",
+            "Attract pollinators such as bees and butterflies",
+            "Absorb sunlight for photosynthesis",
+            "Store water for the plant"
+        ],
+        "ans": 1
+    },
+    {
+        "id": "mc_22",
+        "q": "In the “stem like a straw” experiment, coloured water moves up the celery because the stem:",
+        "options": [
+            "Absorbs sunlight",
+            "Transports water from the bottom to the top",
+            "Makes its own food",
+            "Attracts bees"
+        ],
+        "ans": 1
+    },
+    {
+        "id": "mc_23",
+        "q": "Bees are attracted to flowers mainly by:",
+        "options": [
+            "The colour of the roots",
+            "Colourful petals and sweet nectar",
+            "The height of the stem",
+            "The size of the leaves"
+        ],
+        "ans": 1
+    },
+    {
+        "id": "mc_24",
+        "q": "After collecting nectar, bees bring it back to their:",
+        "options": [
+            "Roots",
+            "Hive",
+            "Stem",
+            "Leaves"
+        ],
+        "ans": 1
+    },
+    {
+        "id": "mc_25",
+        "q": "Plants cannot move, so they rely on animals, wind or water to:",
+        "options": [
+            "Make their own food",
+            "Spread their pollen and reproduce",
+            "Absorb sunlight",
+            "Grow taller stems"
+        ],
+        "ans": 1
+    },
+    {
+        "id": "mc_26",
+        "q": "Pests are living things that:",
+        "options": [
+            "Help plants grow",
+            "Can damage crops",
+            "Make nectar",
+            "Carry pollen only"
+        ],
+        "ans": 1
+    },
+    {
+        "id": "mc_27",
+        "q": "The main reason bees visit flowers is to collect:",
+        "options": [
+            "Leaves",
+            "Nectar and pollen",
+            "Stems",
+            "Roots"
+        ],
+        "ans": 1
+    },
+    {
+        "id": "mc_28",
+        "q": "Which part of the plant is most important for attracting bees?",
+        "options": [
+            "Roots",
+            "Stem",
+            "Colourful petals",
+            "Soil"
+        ],
+        "ans": 2
+    },
+    {
+        "id": "mc_29",
+        "q": "Bees are important because:",
+        "options": [
+            "They only make honey for themselves",
+            "They pollinate many plants that give us food",
+            "They destroy crops",
+            "They need no flowers"
+        ],
+        "ans": 1
+    },
+    {
+        "id": "mc_30",
+        "q": "Which of the following is a root that we can eat?",
+        "options": [
+            "Apple",
+            "Carrot",
+            "Celery stem",
+            "Rose petal"
+        ],
+        "ans": 1
+    },
+    {
+        "id": "mc_31",
+        "q": "Which part of the plant absorbs water and nutrients?",
+        "options": [
+            "Flower",
+            "Leaf",
+            "Root",
+            "Petal"
+        ],
+        "ans": 2
+    },
+    {
+        "id": "mc_32",
+        "q": "Which statement is correct?",
+        "options": [
+            "Leaves absorb water from the soil",
+            "Roots make food for the plant",
+            "The stem transports water and food",
+            "Petals absorb sunlight only"
+        ],
+        "ans": 2
+    },
+    {
+        "id": "mc_33",
+        "q": "What happens when a plant does not receive enough water?",
+        "options": [
+            "It grows faster",
+            "It wilts",
+            "It produces more flowers",
+            "It attracts more bees"
+        ],
+        "ans": 1
+    },
+    {
+        "id": "mc_34",
+        "q": "A stem is most like a:",
+        "options": [
+            "Leaf that makes food",
+            "Straw that transports water and food",
+            "Petal that attracts insects",
+            "Seed that grows into a new plant"
+        ],
+        "ans": 1
+    },
+    {
+        "id": "mc_35",
+        "q": "Plants need carbon dioxide from the:",
+        "options": [
+            "Soil",
+            "Air",
+            "Roots only",
+            "Flowers"
+        ],
+        "ans": 1
+    },
+    {
+        "id": "mc_36",
+        "q": "The sticky substance that clings to a bee’s furry body is:",
+        "options": [
+            "Nectar",
+            "Pollen",
+            "Honey",
+            "Water"
+        ],
+        "ans": 1
+    },
+    {
+        "id": "mc_37",
+        "q": "Bees use their antennae mainly to:",
+        "options": [
+            "See colours",
+            "Smell the nectar",
+            "Carry pollen",
+            "Make honey"
+        ],
+        "ans": 1
+    },
+    {
+        "id": "mc_38",
+        "q": "If a bee visits a purple flower and then an orange flower, it can:",
+        "options": [
+            "Make the flowers change colour",
+            "Transfer pollen and help with pollination",
+            "Stop the flowers from growing",
+            "Absorb water for the plant"
+        ],
+        "ans": 1
+    },
+    {
+        "id": "mc_39",
+        "q": "Plants and bees help each other because:",
+        "options": [
+            "Bees give plants water and plants give bees leaves",
+            "Bees get nectar/pollen and plants get help with pollination",
+            "Bees eat the roots and plants eat the bees",
+            "Neither needs the other"
+        ],
+        "ans": 1
+    },
+    {
+        "id": "mc_40",
+        "q": "Pesticides are chemicals used by farmers mainly to:",
+        "options": [
+            "Attract more bees",
+            "Kill pests and weeds",
+            "Make flowers more colourful",
+            "Help plants absorb water faster"
+        ],
+        "ans": 1
+    },
+    {
+        "id": "mc_41",
+        "q": "Pollination is the process of:",
+        "options": [
+            "Making honey",
+            "Transferring pollen from one flower to another",
+            "Absorbing water from the soil",
+            "Killing pests"
+        ],
+        "ans": 1
+    },
+    {
+        "id": "mc_42",
+        "q": "The process that allows plants to make food using sunlight is called:",
+        "options": [
+            "Pollination",
+            "Photosynthesis (making food)",
+            "Wilt",
+            "Reproduction"
+        ],
+        "ans": 1
+    },
+    {
+        "id": "mc_43",
+        "q": "A cactus and a plant with large thin leaves look different mainly because they live in different:",
+        "options": [
+            "Colours",
+            "Environments",
+            "Seasons",
+            "Soils only"
+        ],
+        "ans": 1
+    },
+    {
+        "id": "mc_44",
+        "q": "Bees are dying mainly because of:",
+        "options": [
+            "Too much sunlight",
+            "Pesticides, habitat loss and climate change",
+            "Too many flowers",
+            "Eating too much pollen"
+        ],
+        "ans": 1
+    },
+    {
+        "id": "mc_45",
+        "q": "Leaves use which three things to make food for the plant?",
+        "options": [
+            "Sunlight, oxygen and soil",
+            "Sunlight, carbon dioxide and water",
+            "Water, nectar and pollen",
+            "Oxygen, nitrogen and sunlight"
+        ],
+        "ans": 1
+    },
+    {
+        "id": "mc_46",
+        "q": "Habitat loss is one reason why:",
+        "options": [
+            "Plants grow faster",
+            "Bees are decreasing in number",
+            "Flowers become more colourful",
+            "Roots grow longer"
+        ],
+        "ans": 1
+    },
+    {
+        "id": "mc_47",
+        "q": "One major disadvantage of pesticides is that they can:",
+        "options": [
+            "Make plants grow faster",
+            "Harm or kill bees and other animals",
+            "Increase the number of flowers",
+            "Make nectar sweeter"
+        ],
+        "ans": 1
+    },
+    {
+        "id": "mc_48",
+        "q": "Which setup is most likely to produce a healthy plant?",
+        "options": [
+            "No light, water and warmth",
+            "Light, water and warmth",
+            "Light, no water, warmth",
+            "Light, water, very cold"
+        ],
+        "ans": 1
+    },
+    {
+        "id": "mc_49",
+        "q": "Which statement correctly describes the function of roots?",
+        "options": [
+            "They make food using sunlight",
+            "They absorb water and nutrients and hold the plant in the soil",
+            "They attract bees with bright colours",
+            "They transport pollen to other flowers"
+        ],
+        "ans": 1
+    },
+    {
+        "id": "mc_50",
+        "q": "Which statement about the stem is FALSE?",
+        "options": [
+            "It transports water",
+            "It joins leaves to roots",
+            "It makes food using sunlight",
+            "It can be compared to a straw"
+        ],
+        "ans": 2
+    }
+];
+
+        const blankBank = [
+    {
+        "id": "bl_1",
+        "template": "Leaves use sunlight, carbon dioxide and water to ________ food.",
+        "correct": "make",
+        "options": [
+            "absorb",
+            "make",
+            "transport",
+            "store"
+        ]
+    },
+    {
+        "id": "bl_2",
+        "template": "A plant kept in the dark cannot ________ food properly.",
+        "correct": "make",
+        "options": [
+            "absorb",
+            "make",
+            "transport",
+            "store only"
+        ]
+    },
+    {
+        "id": "bl_3",
+        "template": "Flowers help the plant to ________.",
+        "correct": "reproduce",
+        "options": [
+            "wilt",
+            "reproduce",
+            "absorb water",
+            "make oxygen only"
+        ]
+    },
+    {
+        "id": "bl_4",
+        "template": "The main job of the flower is to help the plant ________.",
+        "correct": "reproduce",
+        "options": [
+            "absorb water",
+            "reproduce",
+            "stand up",
+            "make oxygen only"
+        ]
+    },
+    {
+        "id": "bl_5",
+        "template": "Growing more flowers is one way we can ________ bees.",
+        "correct": "help protect",
+        "options": [
+            "harm",
+            "help protect",
+            "poison",
+            "remove"
+        ]
+    },
+    {
+        "id": "bl_6",
+        "template": "When bees move from flower to flower, they help with ________.",
+        "correct": "pollination",
+        "options": [
+            "wilting",
+            "pollination",
+            "absorption",
+            "making leaves"
+        ]
+    },
+    {
+        "id": "bl_7",
+        "template": "Petals are often bright so that they can be easily seen by ________.",
+        "correct": "pollinators",
+        "options": [
+            "roots",
+            "pollinators",
+            "soil",
+            "water"
+        ]
+    },
+    {
+        "id": "bl_8",
+        "template": "Bees bring nectar back to their ________ to make honey.",
+        "correct": "hive",
+        "options": [
+            "roots",
+            "hive",
+            "leaves",
+            "stem"
+        ]
+    },
+    {
+        "id": "bl_9",
+        "template": "Pesticides can ________ natural habitats.",
+        "correct": "pollute",
+        "options": [
+            "clean",
+            "pollute",
+            "create",
+            "water"
+        ]
+    },
+    {
+        "id": "bl_10",
+        "template": "A carrot is an example of a ________ that we can eat.",
+        "correct": "root",
+        "options": [
+            "stem",
+            "leaf",
+            "root",
+            "flower"
+        ]
+    },
+    {
+        "id": "bl_11",
+        "template": "Bees are important pollinators for both crops and ________ flowering plants.",
+        "correct": "wild",
+        "options": [
+            "no",
+            "wild",
+            "only red",
+            "only indoor"
+        ]
+    },
+    {
+        "id": "bl_12",
+        "template": "The stem joins the leaves and flowers to the ________.",
+        "correct": "roots",
+        "options": [
+            "petals",
+            "roots",
+            "pollen",
+            "nectar"
+        ]
+    },
+    {
+        "id": "bl_13",
+        "template": "About 33% of the food we eat depends on ________ by bees.",
+        "correct": "pollination",
+        "options": [
+            "absorption",
+            "pollination",
+            "wilting",
+            "pesticide use"
+        ]
+    },
+    {
+        "id": "bl_14",
+        "template": "Farmers use ________ to kill pests and weeds.",
+        "correct": "pesticides",
+        "options": [
+            "nectar",
+            "pesticides",
+            "pollen",
+            "water only"
+        ]
+    },
+    {
+        "id": "bl_15",
+        "template": "Without enough water, a plant will start to ________.",
+        "correct": "wilt",
+        "options": [
+            "flower more",
+            "wilt",
+            "attract bees",
+            "grow roots faster"
+        ]
+    },
+    {
+        "id": "bl_16",
+        "template": "The part of the plant that holds it firmly in the ground is the ________.",
+        "correct": "root",
+        "options": [
+            "flower",
+            "root",
+            "petal",
+            "leaf"
+        ]
+    },
+    {
+        "id": "bl_17",
+        "template": "The sweet substance bees drink is ________; the powder they carry is pollen.",
+        "correct": "nectar",
+        "options": [
+            "water",
+            "nectar",
+            "sap",
+            "honey only"
+        ]
+    },
+    {
+        "id": "bl_18",
+        "template": "Plants are called ________ because they can make their own food.",
+        "correct": "producers",
+        "options": [
+            "consumers",
+            "producers",
+            "pollinators",
+            "pests"
+        ]
+    },
+    {
+        "id": "bl_19",
+        "template": "Habitat loss is one reason why the number of bees is ________.",
+        "correct": "decreasing",
+        "options": [
+            "increasing",
+            "decreasing",
+            "staying the same",
+            "becoming zero only"
+        ]
+    },
+    {
+        "id": "bl_20",
+        "template": "Leaves release ________ when they make food.",
+        "correct": "oxygen",
+        "options": [
+            "carbon dioxide",
+            "oxygen",
+            "nectar",
+            "pollen"
+        ]
+    },
+    {
+        "id": "bl_21",
+        "template": "Without pollination, many plants cannot produce ________.",
+        "correct": "seeds",
+        "options": [
+            "leaves",
+            "seeds",
+            "stems",
+            "roots"
+        ]
+    },
+    {
+        "id": "bl_22",
+        "template": "Roots ________ water and nutrients from the soil.",
+        "correct": "absorb",
+        "options": [
+            "transport",
+            "absorb",
+            "make",
+            "attract"
+        ]
+    },
+    {
+        "id": "bl_23",
+        "template": "The process plants use to make food is sometimes called making food with the help of ________.",
+        "correct": "sunlight",
+        "options": [
+            "bees only",
+            "sunlight",
+            "pesticides",
+            "pests"
+        ]
+    },
+    {
+        "id": "bl_24",
+        "template": "Bees use their ________ to smell the nectar.",
+        "correct": "antennae",
+        "options": [
+            "legs",
+            "antennae",
+            "wings",
+            "eyes only"
+        ]
+    },
+    {
+        "id": "bl_25",
+        "template": "One problem with pesticides is that they can ________ bees.",
+        "correct": "harm or kill",
+        "options": [
+            "help",
+            "harm or kill",
+            "feed",
+            "attract more"
+        ]
+    },
+    {
+        "id": "bl_26",
+        "template": "Pests are living things that can ________ crops.",
+        "correct": "damage",
+        "options": [
+            "protect",
+            "damage",
+            "pollinate",
+            "water"
+        ]
+    },
+    {
+        "id": "bl_27",
+        "template": "Plants that can produce flowers are called ________ plants.",
+        "correct": "flowering",
+        "options": [
+            "non-flowering",
+            "flowering",
+            "root only",
+            "stem only"
+        ]
+    },
+    {
+        "id": "bl_28",
+        "template": "After successful pollination, a flower can produce ________.",
+        "correct": "seeds",
+        "options": [
+            "more roots",
+            "seeds",
+            "larger leaves",
+            "thicker stems"
+        ]
+    },
+    {
+        "id": "bl_29",
+        "template": "A plant needs sunlight, water and a suitable ________ to grow healthily.",
+        "correct": "temperature",
+        "options": [
+            "colour",
+            "temperature",
+            "pesticide",
+            "pest"
+        ]
+    },
+    {
+        "id": "bl_30",
+        "template": "Colourful petals and sweet smell help ________ pollinators.",
+        "correct": "attract",
+        "options": [
+            "push away",
+            "attract",
+            "confuse",
+            "hide"
+        ]
+    },
+    {
+        "id": "bl_31",
+        "template": "Bees cannot see the colour ________ well.",
+        "correct": "red",
+        "options": [
+            "blue",
+            "yellow",
+            "red",
+            "white"
+        ]
+    },
+    {
+        "id": "bl_32",
+        "template": "The process of transferring pollen from one flower to another is called ________.",
+        "correct": "pollination",
+        "options": [
+            "photosynthesis",
+            "pollination",
+            "wilting",
+            "absorption"
+        ]
+    },
+    {
+        "id": "bl_33",
+        "template": "Roots are found ________ ground and hold the plant in the soil.",
+        "correct": "below",
+        "options": [
+            "above",
+            "below",
+            "beside",
+            "inside"
+        ]
+    },
+    {
+        "id": "bl_34",
+        "template": "Bees make ________ from the nectar they collect.",
+        "correct": "honey",
+        "options": [
+            "pollen",
+            "honey",
+            "water",
+            "leaves"
+        ]
+    },
+    {
+        "id": "bl_35",
+        "template": "Bright petals ________ bees and other pollinators.",
+        "correct": "attract",
+        "options": [
+            "push away",
+            "attract",
+            "hide from",
+            "eat"
+        ]
+    },
+    {
+        "id": "bl_36",
+        "template": "Plants use carbon dioxide from the ________.",
+        "correct": "air",
+        "options": [
+            "soil",
+            "air",
+            "roots",
+            "flowers"
+        ]
+    },
+    {
+        "id": "bl_37",
+        "template": "Plants rely on animals, wind or water because they cannot ________ around.",
+        "correct": "move",
+        "options": [
+            "grow",
+            "move",
+            "make food",
+            "absorb water"
+        ]
+    },
+    {
+        "id": "bl_38",
+        "template": "Pollen is ________ and sticks to a bee’s body and legs.",
+        "correct": "sticky",
+        "options": [
+            "smooth",
+            "sticky",
+            "liquid",
+            "invisible"
+        ]
+    },
+    {
+        "id": "bl_39",
+        "template": "When a plant does not get enough water, it will ________.",
+        "correct": "wilt",
+        "options": [
+            "grow faster",
+            "wilt",
+            "produce more pollen",
+            "change colour to red"
+        ]
+    },
+    {
+        "id": "bl_40",
+        "template": "Flowers produce both nectar and ________ to help with reproduction.",
+        "correct": "pollen",
+        "options": [
+            "roots",
+            "pollen",
+            "stems",
+            "soil"
+        ]
+    },
+    {
+        "id": "bl_41",
+        "template": "A healthy plant needs light, water and ________.",
+        "correct": "warmth (suitable temperature)",
+        "options": [
+            "pesticides",
+            "warmth (suitable temperature)",
+            "pests",
+            "darkness"
+        ]
+    },
+    {
+        "id": "bl_42",
+        "template": "The sticky powder that bees carry from flower to flower is ________.",
+        "correct": "pollen",
+        "options": [
+            "nectar",
+            "pollen",
+            "honey",
+            "water"
+        ]
+    },
+    {
+        "id": "bl_43",
+        "template": "The stem can be compared to a ________ because it moves liquid.",
+        "correct": "straw",
+        "options": [
+            "leaf",
+            "straw",
+            "petal",
+            "root"
+        ]
+    },
+    {
+        "id": "bl_44",
+        "template": "The stem ________ water and food to other parts of the plant.",
+        "correct": "transports",
+        "options": [
+            "absorbs",
+            "transports",
+            "makes",
+            "attracts"
+        ]
+    },
+    {
+        "id": "bl_45",
+        "template": "Climate change is one of the reasons ________ are in danger.",
+        "correct": "bees",
+        "options": [
+            "only roots",
+            "bees",
+            "only stems",
+            "only soil"
+        ]
+    },
+    {
+        "id": "bl_46",
+        "template": "Bees and flowering plants help each other through the process of ________.",
+        "correct": "pollination",
+        "options": [
+            "wilting",
+            "pollination",
+            "absorption only",
+            "making pesticides"
+        ]
+    },
+    {
+        "id": "bl_47",
+        "template": "One way to help bees is to protect their ________ and grow more flowers.",
+        "correct": "environment / habitat",
+        "options": [
+            "pesticides",
+            "environment / habitat",
+            "enemies",
+            "darkness"
+        ]
+    },
+    {
+        "id": "bl_48",
+        "template": "In the celery experiment, the coloured water moves ________ the stem.",
+        "correct": "up",
+        "options": [
+            "down",
+            "up",
+            "sideways only",
+            "nowhere"
+        ]
+    },
+    {
+        "id": "bl_49",
+        "template": "Bees collect the sweet liquid called ________ from flowers.",
+        "correct": "nectar",
+        "options": [
+            "pollen",
+            "nectar",
+            "sap",
+            "honey only"
+        ]
+    },
+    {
+        "id": "bl_50",
+        "template": "Bees prefer flowers that are blue, purple, yellow or ________.",
+        "correct": "white",
+        "options": [
+            "red only",
+            "white",
+            "black",
+            "brown only"
+        ]
+    }
+];
+
+        const tfBank = [
+    {
+        "id": "tf_1",
+        "q": "Colourful petals help with pollination.",
+        "ans": true
+    },
+    {
+        "id": "tf_2",
+        "q": "A plant that wilts is usually getting too much water.",
+        "ans": false
+    },
+    {
+        "id": "tf_3",
+        "q": "A plant that does not get enough water will wilt.",
+        "ans": true
+    },
+    {
+        "id": "tf_4",
+        "q": "Nectar is sweet; pollen is sticky.",
+        "ans": true
+    },
+    {
+        "id": "tf_5",
+        "q": "Roots hold the plant firmly in the soil.",
+        "ans": true
+    },
+    {
+        "id": "tf_6",
+        "q": "Bees like blue, purple, yellow and white flowers.",
+        "ans": true
+    },
+    {
+        "id": "tf_7",
+        "q": "Flowers help plants reproduce.",
+        "ans": true
+    },
+    {
+        "id": "tf_8",
+        "q": "Bees bring nectar back to their hive.",
+        "ans": true
+    },
+    {
+        "id": "tf_9",
+        "q": "Bees use their antennae to smell nectar.",
+        "ans": true
+    },
+    {
+        "id": "tf_10",
+        "q": "Pesticides only help plants and never harm bees.",
+        "ans": false
+    },
+    {
+        "id": "tf_11",
+        "q": "In the celery experiment, coloured water moves up the stem.",
+        "ans": true
+    },
+    {
+        "id": "tf_12",
+        "q": "Bees collect only pollen; they do not collect nectar.",
+        "ans": false
+    },
+    {
+        "id": "tf_13",
+        "q": "Leaves release oxygen when they make food.",
+        "ans": true
+    },
+    {
+        "id": "tf_14",
+        "q": "Nectar is the powder that sticks to bees.",
+        "ans": false
+    },
+    {
+        "id": "tf_15",
+        "q": "Bright petals are only for decoration and do not attract pollinators.",
+        "ans": false
+    },
+    {
+        "id": "tf_16",
+        "q": "Plants can walk around to find other plants for pollination.",
+        "ans": false
+    },
+    {
+        "id": "tf_17",
+        "q": "A plant kept in complete darkness can still make food well.",
+        "ans": false
+    },
+    {
+        "id": "tf_18",
+        "q": "Pests help crops grow better.",
+        "ans": false
+    },
+    {
+        "id": "tf_19",
+        "q": "Pollination is the transfer of pollen from one flower to another.",
+        "ans": true
+    },
+    {
+        "id": "tf_20",
+        "q": "Sunlight is not needed for plants to make food.",
+        "ans": false
+    },
+    {
+        "id": "tf_21",
+        "q": "Bees make honey from the nectar they collect.",
+        "ans": true
+    },
+    {
+        "id": "tf_22",
+        "q": "The sweet liquid bees collect is called nectar.",
+        "ans": true
+    },
+    {
+        "id": "tf_23",
+        "q": "A plant needs light, water and suitable temperature to grow healthily.",
+        "ans": true
+    },
+    {
+        "id": "tf_24",
+        "q": "Pesticides can pollute natural habitats.",
+        "ans": true
+    },
+    {
+        "id": "tf_25",
+        "q": "Bees are not important for wild flowering plants.",
+        "ans": false
+    },
+    {
+        "id": "tf_26",
+        "q": "Climate change has no effect on bees.",
+        "ans": false
+    },
+    {
+        "id": "tf_27",
+        "q": "All plants produce flowers.",
+        "ans": false
+    },
+    {
+        "id": "tf_28",
+        "q": "The stem joins the leaves and flowers to the roots.",
+        "ans": true
+    },
+    {
+        "id": "tf_29",
+        "q": "Protecting the environment helps bees.",
+        "ans": true
+    },
+    {
+        "id": "tf_30",
+        "q": "Bees can see the colour red very well.",
+        "ans": false
+    },
+    {
+        "id": "tf_31",
+        "q": "Plants take in carbon dioxide from the air.",
+        "ans": true
+    },
+    {
+        "id": "tf_32",
+        "q": "When bees visit different flowers, they can transfer pollen.",
+        "ans": true
+    },
+    {
+        "id": "tf_33",
+        "q": "A plant without water will still grow healthily.",
+        "ans": false
+    },
+    {
+        "id": "tf_34",
+        "q": "The stem makes food for the plant using sunlight.",
+        "ans": false
+    },
+    {
+        "id": "tf_35",
+        "q": "The stem does not transport any water or food.",
+        "ans": false
+    },
+    {
+        "id": "tf_36",
+        "q": "Growing more flowers can help protect bees.",
+        "ans": true
+    },
+    {
+        "id": "tf_37",
+        "q": "Habitat loss is one reason bee numbers are falling.",
+        "ans": true
+    },
+    {
+        "id": "tf_38",
+        "q": "About one-third of the food we eat depends on bee pollination.",
+        "ans": true
+    },
+    {
+        "id": "tf_39",
+        "q": "Petals attract bees with their bright colours and smell.",
+        "ans": true
+    },
+    {
+        "id": "tf_40",
+        "q": "The main job of the flower is to absorb water.",
+        "ans": false
+    },
+    {
+        "id": "tf_41",
+        "q": "Pollen is sticky and clings to a bee’s body.",
+        "ans": true
+    },
+    {
+        "id": "tf_42",
+        "q": "Without pollination, many plants cannot make seeds.",
+        "ans": true
+    },
+    {
+        "id": "tf_43",
+        "q": "Pollination benefits both bees and plants.",
+        "ans": true
+    },
+    {
+        "id": "tf_44",
+        "q": "Plants can make their own food, so they are called producers.",
+        "ans": true
+    },
+    {
+        "id": "tf_45",
+        "q": "Roots are found above the ground.",
+        "ans": false
+    },
+    {
+        "id": "tf_46",
+        "q": "Leaves use sunlight, carbon dioxide and water to make food.",
+        "ans": true
+    },
+    {
+        "id": "tf_47",
+        "q": "Flowers produce both nectar and pollen.",
+        "ans": true
+    },
+    {
+        "id": "tf_48",
+        "q": "Roots absorb water and nutrients from the soil.",
+        "ans": true
+    },
+    {
+        "id": "tf_49",
+        "q": "A carrot is a type of root that we can eat.",
+        "ans": true
+    },
+    {
+        "id": "tf_50",
+        "q": "The stem can be thought of as a straw that moves water.",
+        "ans": true
+    }
+];
+
+        /* ================= GAME STATE & QUESTION SELECTION ================= */
+        let totalStars = 0;
+        let activeGameMode = null; // 'mc', 'tf', 'blank'
+
+        let currentActiveQuestions = []; // 10 questions for current round
+        let currentQuestionIdx = 0;
+        let currentRoundStars = 0;
+        let correctCount = 0;
+        let wrongList = [];
+
+        // Non-repeating tracker state
+        let usedQuestionsMap = {
+            mc: [],
+            tf: [],
+            blank: []
+        };
+
+        function getNonRepeatingBatch(bankKey, fullBank, size = 10) {
+            let usedIds = usedQuestionsMap[bankKey] || [];
+            let unused = fullBank.filter(q => !usedIds.includes(q.id));
+
+            if (unused.length < size) {
+                usedQuestionsMap[bankKey] = [];
+                unused = [...fullBank];
+            }
+
+            const shuffled = [...unused].sort(() => Math.random() - 0.5);
+            const selected = shuffled.slice(0, size);
+
+            selected.forEach(q => usedQuestionsMap[bankKey].push(q.id));
+            return selected;
+        }
+
+        function showHub() {
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-celebrate').classList.add('hidden');
+            document.getElementById('screen-hub').classList.remove('hidden');
+            activeGameMode = null;
+        }
+
+        function updateStarDisplay() {
+            document.getElementById('star-count').innerText = totalStars;
+        }
+
+        function updateProgressBar(current, total) {
+            const pct = Math.round((current / total) * 100);
+            document.getElementById('game-progress-bar').style.width = `${pct}%`;
+            document.getElementById('question-tracker').innerText = `${current} / ${total}`;
+        }
+
+        /* ================= GAME 1: MULTIPLE CHOICE ================= */
+        let mcHadWrongAttempt = false;
+
+        function startQuizGame() {
+            activeGameMode = 'mc';
+            currentQuestionIdx = 0;
+            currentRoundStars = 0;
+            correctCount = 0;
+            wrongList = [];
+
+            currentActiveQuestions = getNonRepeatingBatch('mc', mcBank, 10);
+
+            document.getElementById('screen-hub').classList.add('hidden');
+            document.getElementById('screen-celebrate').classList.add('hidden');
+            document.getElementById('screen-game').classList.remove('hidden');
+            document.getElementById('game-title-badge').innerText = "Quiz Mode";
+            document.getElementById('game-title-badge').className = "bg-amber-500 text-white font-game text-xs md:text-sm px-3 py-1 rounded-full shadow";
+
+            hideAllGameViews();
+            document.getElementById('game-mc-view').classList.remove('hidden');
+
+            loadMCQuestion();
+        }
+
+        function loadMCQuestion() {
+            const q = currentActiveQuestions[currentQuestionIdx];
+            updateProgressBar(currentQuestionIdx + 1, 10);
+
+            document.getElementById('mc-question-text').innerText = `${currentQuestionIdx + 1}. ${q.q}`;
+            document.getElementById('mc-feedback-area').classList.add('hidden');
+
+            const grid = document.getElementById('mc-options-grid');
+            grid.innerHTML = '';
+
+            const prefixes = ['A', 'B', 'C', 'D'];
+            mcHadWrongAttempt = false;
+
+            q.options.forEach((optText, i) => {
+                const btn = document.createElement('button');
+                btn.className = `bg-white/90 hover:bg-white border-2 border-slate-300 hover:border-amber-400 text-slate-800 font-bold text-base md:text-lg p-4 rounded-2xl shadow-sm hover:shadow-md active:scale-98 transition flex items-center space-x-3 w-full text-left`;
+                btn.onclick = () => checkMCAnswer(i, btn);
+                btn.innerHTML = `
+                    <span class="bg-amber-100 text-amber-900 border border-amber-300 font-game px-3 py-1 rounded-xl text-sm">${prefixes[i]}</span>
+                    <span class="text-slate-800 font-semibold">${optText}</span>
+                `;
+                grid.appendChild(btn);
+            });
+        }
+
+        function checkMCAnswer(selectedIdx, btnElement) {
+            const q = currentActiveQuestions[currentQuestionIdx];
+            const feedbackArea = document.getElementById('mc-feedback-area');
+            const nextBtn = document.getElementById('btn-mc-next');
+
+            if (selectedIdx === q.ans) {
+                playChime();
+                btnElement.className = "bg-emerald-100 border-2 border-emerald-500 text-emerald-950 font-bold text-base md:text-lg p-4 rounded-2xl shadow-md flex items-center space-x-3 w-full text-left ring-2 ring-emerald-400 animate-pop";
+                
+                disableContainerButtons('mc-options-grid');
+
+                if (!mcHadWrongAttempt) {
+                    totalStars++;
+                    currentRoundStars++;
+                    correctCount++;
+                    updateStarDisplay();
+                }
+
+                feedbackArea.classList.remove('hidden');
+                feedbackArea.classList.add('flex');
+
+                if (currentQuestionIdx === 9) {
+                    nextBtn.innerHTML = `<span>Finish Stage</span> <i class="fa-solid fa-trophy"></i>`;
+                } else {
+                    nextBtn.innerHTML = `<span>Next Question</span> <i class="fa-solid fa-arrow-right"></i>`;
+                }
+            } else {
+                playOops();
+                btnElement.disabled = true;
+                btnElement.className = "bg-rose-50 border-2 border-rose-300 opacity-40 text-rose-800 font-bold text-base md:text-lg p-4 rounded-2xl flex items-center space-x-3 w-full text-left cursor-not-allowed transition duration-300 animate-wiggle";
+
+                if (!mcHadWrongAttempt) {
+                    mcHadWrongAttempt = true;
+                    wrongList.push({
+                        prompt: q.q,
+                        userChoice: q.options[selectedIdx],
+                        correctChoice: q.options[q.ans]
+                    });
+                }
+            }
+        }
+
+        function nextMCQuestion() {
+            currentQuestionIdx++;
+            if (currentQuestionIdx < 10) {
+                loadMCQuestion();
+            } else {
+                triggerCelebration();
+            }
+        }
+
+        /* ================= GAME 2: TRUE / FALSE ================= */
+
+        function startTFGame() {
+            activeGameMode = 'tf';
+            currentQuestionIdx = 0;
+            currentRoundStars = 0;
+            correctCount = 0;
+            wrongList = [];
+
+            currentActiveQuestions = getNonRepeatingBatch('tf', tfBank, 10);
+
+            document.getElementById('screen-hub').classList.add('hidden');
+            document.getElementById('screen-celebrate').classList.add('hidden');
+            document.getElementById('screen-game').classList.remove('hidden');
+            document.getElementById('game-title-badge').innerText = "True / False";
+            document.getElementById('game-title-badge').className = "bg-emerald-500 text-white font-game text-xs md:text-sm px-3 py-1 rounded-full shadow";
+
+            hideAllGameViews();
+            document.getElementById('game-tf-view').classList.remove('hidden');
+
+            loadTFQuestion();
+        }
+
+        function loadTFQuestion() {
+            const q = currentActiveQuestions[currentQuestionIdx];
+            updateProgressBar(currentQuestionIdx + 1, 10);
+
+            document.getElementById('tf-question-text').innerText = `"${q.q}"`;
+            document.getElementById('tf-feedback-area').classList.add('hidden');
+
+            const btnTrue = document.getElementById('btn-tf-true');
+            const btnFalse = document.getElementById('btn-tf-false');
+            const badgeTrue = document.getElementById('badge-tf-true');
+            const badgeFalse = document.getElementById('badge-tf-false');
+
+            btnTrue.disabled = false;
+            btnFalse.disabled = false;
+
+            badgeTrue.classList.add('hidden');
+            badgeFalse.classList.add('hidden');
+
+            btnTrue.className = "bg-emerald-500 hover:bg-emerald-600 text-white font-game text-2xl md:text-3xl py-8 rounded-3xl shadow-lg border-b-8 border-emerald-700 active:scale-95 transition flex flex-col items-center justify-center space-y-2 relative overflow-hidden opacity-100";
+            btnFalse.className = "bg-rose-500 hover:bg-rose-600 text-white font-game text-2xl md:text-3xl py-8 rounded-3xl shadow-lg border-b-8 border-rose-700 active:scale-95 transition flex flex-col items-center justify-center space-y-2 relative overflow-hidden opacity-100";
+        }
+
+        function checkTFAnswer(userAns) {
+            const q = currentActiveQuestions[currentQuestionIdx];
+            const feedbackArea = document.getElementById('tf-feedback-area');
+            const nextBtn = document.getElementById('btn-tf-next');
+
+            const btnTrue = document.getElementById('btn-tf-true');
+            const btnFalse = document.getElementById('btn-tf-false');
+            const badgeTrue = document.getElementById('badge-tf-true');
+            const badgeFalse = document.getElementById('badge-tf-false');
+
+            btnTrue.disabled = true;
+            btnFalse.disabled = true;
+
+            const isCorrect = (userAns === q.ans);
+
+            if (userAns === true) {
+                if (isCorrect) {
+                    badgeTrue.innerText = "✓";
+                    badgeTrue.className = "text-xl font-bold bg-white text-emerald-600 px-3 py-0.5 rounded-full shadow animate-pop";
+                    badgeTrue.classList.remove('hidden');
+                    btnFalse.classList.add('opacity-20');
+                } else {
+                    badgeTrue.innerText = "✗";
+                    badgeTrue.className = "text-xl font-bold bg-white text-rose-600 px-3 py-0.5 rounded-full shadow animate-pop";
+                    badgeTrue.classList.remove('hidden');
+
+                    badgeFalse.innerText = "✓";
+                    badgeFalse.className = "text-xl font-bold bg-white text-emerald-600 px-3 py-0.5 rounded-full shadow";
+                    badgeFalse.classList.remove('hidden');
+
+                    btnTrue.classList.add('opacity-30');
+                }
+            } else {
+                if (isCorrect) {
+                    badgeFalse.innerText = "✓";
+                    badgeFalse.className = "text-xl font-bold bg-white text-emerald-600 px-3 py-0.5 rounded-full shadow animate-pop";
+                    badgeFalse.classList.remove('hidden');
+                    btnTrue.classList.add('opacity-20');
+                } else {
+                    badgeFalse.innerText = "✗";
+                    badgeFalse.className = "text-xl font-bold bg-white text-rose-600 px-3 py-0.5 rounded-full shadow animate-pop";
+                    badgeFalse.classList.remove('hidden');
+
+                    badgeTrue.innerText = "✓";
+                    badgeTrue.className = "text-xl font-bold bg-white text-emerald-600 px-3 py-0.5 rounded-full shadow";
+                    badgeTrue.classList.remove('hidden');
+
+                    btnFalse.classList.add('opacity-30');
+                }
+            }
+
+            if (isCorrect) {
+                playChime();
+                totalStars++;
+                currentRoundStars++;
+                correctCount++;
+                updateStarDisplay();
+            } else {
+                playOops();
+                wrongList.push({
+                    prompt: q.q,
+                    userChoice: userAns ? "TRUE" : "FALSE",
+                    correctChoice: q.ans ? "TRUE" : "FALSE"
+                });
+            }
+
+            feedbackArea.classList.remove('hidden');
+            feedbackArea.classList.add('flex');
+
+            if (currentQuestionIdx === 9) {
+                nextBtn.innerHTML = `<span>Finish Stage</span> <i class="fa-solid fa-trophy"></i>`;
+            } else {
+                nextBtn.innerHTML = `<span>Next Question</span> <i class="fa-solid fa-arrow-right"></i>`;
+            }
+        }
+
+        function nextTFQuestion() {
+            currentQuestionIdx++;
+            if (currentQuestionIdx < 10) {
+                loadTFQuestion();
+            } else {
+                triggerCelebration();
+            }
+        }
+
+        /* ================= GAME 3: FILL IN THE BLANK ================= */
+        let blankHadWrongAttempt = false;
+
+        function startBlankGame() {
+            activeGameMode = 'blank';
+            currentQuestionIdx = 0;
+            currentRoundStars = 0;
+            correctCount = 0;
+            wrongList = [];
+
+            currentActiveQuestions = getNonRepeatingBatch('blank', blankBank, 10);
+
+            document.getElementById('screen-hub').classList.add('hidden');
+            document.getElementById('screen-celebrate').classList.add('hidden');
+            document.getElementById('screen-game').classList.remove('hidden');
+            document.getElementById('game-title-badge').innerText = "Fill-in-the-Blank";
+            document.getElementById('game-title-badge').className = "bg-purple-500 text-white font-game text-xs md:text-sm px-3 py-1 rounded-full shadow";
+
+            hideAllGameViews();
+            document.getElementById('game-blank-view').classList.remove('hidden');
+
+            loadBlankQuestion();
+        }
+
+        function loadBlankQuestion() {
+            const q = currentActiveQuestions[currentQuestionIdx];
+            updateProgressBar(currentQuestionIdx + 1, 10);
+
+            document.getElementById('blank-feedback-area').classList.add('hidden');
+
+            const sentenceBox = document.getElementById('blank-sentence-box');
+            sentenceBox.innerHTML = q.template.replace('________', `<span id="blank-target-slot" class="inline-block px-4 py-1 bg-amber-200 border-b-4 border-amber-500 rounded-xl text-amber-900 underline min-w-[120px]">???</span>`);
+
+            const bank = document.getElementById('blank-word-bank');
+            bank.innerHTML = '';
+
+            const shuffled = [...q.options].sort(() => Math.random() - 0.5);
+            blankHadWrongAttempt = false;
+
+            shuffled.forEach(word => {
+                const btn = document.createElement('button');
+                btn.className = "bg-white/90 hover:bg-white border-2 border-purple-300 hover:border-purple-500 text-purple-900 font-game text-lg md:text-xl px-6 py-3 rounded-2xl shadow-sm hover:shadow-md active:scale-95 transition";
+                btn.innerText = word;
+                btn.onclick = () => checkBlankAnswer(word, q, btn);
+                bank.appendChild(btn);
+            });
+        }
+
+        function checkBlankAnswer(selectedWord, qObj, btnElement) {
+            const slot = document.getElementById('blank-target-slot');
+            const feedbackArea = document.getElementById('blank-feedback-area');
+            const nextBtn = document.getElementById('btn-blank-next');
+
+            slot.innerText = selectedWord;
+
+            if (selectedWord === qObj.correct) {
+                playChime();
+                slot.className = "inline-block px-4 py-1 bg-emerald-200 border-b-4 border-emerald-500 rounded-xl text-emerald-900 min-w-[120px] animate-pop";
+                
+                disableContainerButtons('blank-word-bank');
+
+                if (!blankHadWrongAttempt) {
+                    totalStars++;
+                    currentRoundStars++;
+                    correctCount++;
+                    updateStarDisplay();
+                }
+
+                feedbackArea.classList.remove('hidden');
+                feedbackArea.classList.add('flex');
+
+                if (currentQuestionIdx === 9) {
+                    nextBtn.innerHTML = `<span>Finish Stage</span> <i class="fa-solid fa-trophy"></i>`;
+                } else {
+                    nextBtn.innerHTML = `<span>Next Question</span> <i class="fa-solid fa-arrow-right"></i>`;
+                }
+            } else {
+                playOops();
+                slot.className = "inline-block px-4 py-1 bg-rose-200 border-b-4 border-rose-500 rounded-xl text-rose-900 min-w-[120px] animate-wiggle";
+
+                btnElement.disabled = true;
+                btnElement.className = "bg-rose-50 border-2 border-rose-300 opacity-40 text-rose-800 font-game text-lg md:text-xl px-6 py-3 rounded-2xl cursor-not-allowed transition duration-300 animate-wiggle";
+
+                if (!blankHadWrongAttempt) {
+                    blankHadWrongAttempt = true;
+                    wrongList.push({
+                        prompt: qObj.template,
+                        userChoice: selectedWord,
+                        correctChoice: qObj.correct
+                    });
+                }
+            }
+        }
+
+        function nextBlankQuestion() {
+            currentQuestionIdx++;
+            if (currentQuestionIdx < 10) {
+                loadBlankQuestion();
+            } else {
+                triggerCelebration();
+            }
+        }
+
+        /* ================= UTILITY & CELEBRATION / SUMMARY ================= */
+
+        function hideAllGameViews() {
+            document.getElementById('game-mc-view').classList.add('hidden');
+            document.getElementById('game-tf-view').classList.add('hidden');
+            document.getElementById('game-blank-view').classList.add('hidden');
+        }
+
+        function disableContainerButtons(containerId) {
+            const btns = document.getElementById(containerId).getElementsByTagName('button');
+            for (let btn of btns) {
+                btn.disabled = true;
+                btn.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        function triggerCelebration() {
+            playFanfare();
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-celebrate').classList.remove('hidden');
+
+            document.getElementById('round-stars-display').innerText = `+${currentRoundStars} Stars`;
+            document.getElementById('round-score-display').innerText = `${correctCount} / 10`;
+
+            const wrongContainer = document.getElementById('wrong-questions-container');
+            wrongContainer.innerHTML = '';
+
+            if (wrongList.length === 0) {
+                wrongContainer.innerHTML = `
+                    <div class="bg-emerald-50 border-2 border-emerald-300 rounded-xl p-4 text-center text-emerald-900 font-bold">
+                        🌟 Perfect Score! You got 100% correct without any mistakes! Super Science Master! 🎉
+                    </div>
+                `;
+            } else {
+                wrongList.forEach((item, idx) => {
+                    const row = document.createElement('div');
+                    row.className = 'bg-rose-50 border border-rose-200 rounded-xl p-3 text-xs md:text-sm space-y-1';
+                    row.innerHTML = `
+                        <div class="font-bold text-slate-800">${idx + 1}. ${item.prompt}</div>
+                        <div class="flex flex-wrap gap-x-4 text-slate-600">
+                            <span class="text-rose-700">❌ Your Choice: <strong>${item.userChoice}</strong></span>
+                            <span class="text-emerald-700">✅ Correct Answer: <strong>${item.correctChoice}</strong></span>
+                        </div>
+                    `;
+                    wrongContainer.appendChild(row);
+                });
+            }
+
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 120,
+                    spread: 80,
+                    origin: { y: 0.6 }
+                });
+            }
+        }
+
+        function playNextRoundOrRestart() {
+            if (activeGameMode === 'mc') startQuizGame();
+            else if (activeGameMode === 'tf') startTFGame();
+            else if (activeGameMode === 'blank') startBlankGame();
+            else showHub();
+        }
+    </script>
+</body>
+</html>
